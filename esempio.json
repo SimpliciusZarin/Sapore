@@ -1,0 +1,11 @@
+{
+ "version":1,
+ "recipes":[{
+ "name":"Radice di loto saltata",
+ "description":"Con salsa di soia, zenzero ed erba cipollina.",
+ "type":"other","tags":["Contorni","Vegetariano"],
+ "times":[{"name":"Sbollentatura","minutes":6},{"name":"Rosolatura","minutes":4}],
+ "ingredients":["Radice di loto a fette di 1 cm","Brodo vegetale leggero","Olio di girasole","1 spicchio d’aglio","Peperoncino","½ cucchiaino di zenzero grattugiato","2 cucchiai di salsa di soia","Semi di sesamo","Erba cipollina"],
+ "steps":["Sbollentare il loto nel brodo per 6 minuti e scolare.","Nel frattempo soffriggere nell’olio l’aglio tagliato a metà, il peperoncino e lo zenzero.","Rosolare il loto per 2 minuti per lato.","Aggiungere la salsa di soia e saltare su entrambi i lati.","Fuori dal fuoco aggiungere sesamo ed erba cipollina."],
+ "source":"Ricetta personale"
+ }]}

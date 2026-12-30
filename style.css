@@ -1,0 +1,254 @@
+:root {
+  --paper: #faf8f1;
+  --ink: #183f34;
+  --card: #fff;
+  --soft: #e9ede3;
+  --accent: #bd4826;
+  color-scheme: light;
+}
+:root.dark {
+  --paper: #152620;
+  --ink: #f1f2df;
+  --card: #233a31;
+  --soft: #344b41;
+  --accent: #ff9678;
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 16px/1.5 system-ui;
+}
+main {
+  max-width: 960px;
+  margin: auto;
+  padding: 24px 18px 125px;
+}
+h1,
+h2 {
+  font-family: Georgia, serif;
+  line-height: 1.1;
+}
+h1 {
+  font-size: 38px;
+  margin: 18px 0;
+}
+h2 {
+  margin-top: 28px;
+}
+header,
+.row,
+nav,
+.rail {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+header {
+  justify-content: space-between;
+}
+header b {
+  font: italic bold 36px Georgia;
+  letter-spacing: -2px;
+}
+.row {
+  flex-wrap: wrap;
+}
+.rail {
+  overflow: auto;
+  padding: 12px 0;
+  scrollbar-width: none;
+}
+.rail > * {
+  flex: none;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+  background: var(--card);
+  border: 1px solid #8885;
+  border-radius: 14px;
+  padding: 11px;
+  max-width: 100%;
+  min-width: 0;
+}
+button {
+  cursor: pointer;
+  border-radius: 30px;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 600;
+}
+button:hover {
+  border-color: var(--accent);
+}
+.on,
+.primary {
+  background: var(--ink);
+  color: var(--paper);
+}
+.plain {
+  background: none;
+  border: none;
+}
+.red,
+a {
+  color: var(--accent);
+}
+input:not([type="checkbox"]),
+textarea {
+  width: 100%;
+}
+input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  accent-color: #397759;
+}
+textarea {
+  min-height: 90px;
+}
+label {
+  display: block;
+  margin: 15px 0 6px;
+  font-weight: 600;
+}
+nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  justify-content: center;
+  background: var(--card);
+  padding: 10px 3px calc(10px + env(safe-area-inset-bottom));
+  box-shadow: 0 -4px 25px #0001;
+  gap: 0;
+}
+nav button {
+  width: 110px;
+  padding: 3px;
+  font-size: 12px;
+  border: none;
+}
+nav span {
+  display: block;
+  font: 24px Georgia;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(42%, 200px), 1fr));
+  gap: 22px 14px;
+  margin-top: 18px;
+}
+article {
+  position: relative;
+}
+article > button:first-child {
+  display: block;
+  text-align: left;
+  border: 0;
+  padding: 0;
+  background: none;
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+article strong {
+  display: block;
+  font: bold 21px/1.15 Georgia;
+  margin: 9px 0;
+}
+article img,
+.empty {
+  width: 100%;
+  aspect-ratio: 5/4;
+  object-fit: cover;
+  border-radius: 18px;
+  display: grid;
+  place-items: center;
+  background: var(--soft);
+  font: italic 56px Georgia;
+  color: var(--accent);
+}
+.heart {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  font-size: 20px;
+  padding: 2px;
+  width: 44px;
+}
+.list article {
+  margin: 14px 0;
+  padding-right: 54px;
+}
+.list img,
+.list .empty {
+  float: left;
+  width: 78px;
+  margin-right: 12px;
+  font-size: 30px;
+}
+.gallery img {
+  width: 100%;
+  max-height: 50vh;
+  object-fit: contain;
+  border-radius: 18px;
+  scroll-snap-align: start;
+}
+.gallery {
+  scroll-snap-type: x mandatory;
+}
+small {
+  opacity: 0.8;
+}
+.panel {
+  padding: 20px;
+  background: var(--soft);
+  border-radius: 20px;
+  margin: 20px 0;
+}
+p,
+li,
+label,
+h1 {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+li {
+  padding: 6px;
+}
+label:has(input:checked) {
+  text-decoration: line-through;
+  opacity: 0.65;
+}
+form,
+section {
+  max-width: 660px;
+  margin: auto;
+}
+.grow {
+  flex: 1;
+}
+.mini {
+  width: 85px;
+  height: 70px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+dialog {
+  background: var(--card);
+  color: var(--ink);
+  border: none;
+  border-radius: 16px;
+  padding: 24px;
+  max-width: 94%;
+}
+dialog::backdrop {
+  background: #0006;
+}
