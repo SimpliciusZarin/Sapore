@@ -406,6 +406,10 @@ function detail(r) {
             "</ol>"
         : "",
     ) +
+    block("notes", r.extra ? "<p>" + esc(r.extra) + "</p>" : "") +
+    (r.warnings?.length
+      ? "<p>⚠ " + t("missing") + " · " + r.warnings.length + "</p>"
+      : "") +
     block(
       "source",
       /^https?:\/\//i.test(src)
@@ -487,6 +491,7 @@ function edit(original) {
       area("ingredients") +
       area("steps") +
       input("source", r.source) +
+      field("notes", "<textarea id=notes>" + esc(r.extra) + "</textarea>") +
       "<h2>" +
       t("tags") +
       "</h2><div class=row id=chips></div>" +
@@ -579,6 +584,7 @@ function edit(original) {
     for (const k of ["name", "description", "type", "source"])
       r[k] = $("#" + k).value.trim();
     if (!r.name) return alert(t("invalid"));
+    r.extra = $("#notes").value;
     r.servings = +$("#servings").value || null;
     r.times = [...$("#phases").children].map((d) => ({
       name: d.children[0].value,
@@ -667,9 +673,106 @@ const arr = (x) => (x == null ? [] : Array.isArray(x) ? x : [x]);
 function check(ok) {
   if (!ok) throw Error("Invalid data");
 }
+function minutes(value) {
+  const s = String(value ?? "")
+    .toLowerCase()
+    .replace(/\s|^pt|minutes?|minuti|min/g, "");
+  const match = /^(?:(\d+)h)?(\d+)?m?$/.exec(s);
+  return match ? 60 * Number(match[1] || 0) + Number(match[2] || 0) : 0;
+}
+async function readRTK(zip) {
+  const files = Object.values(zip.files).filter((f) => !f.dir);
+  const base = (s) => String(s).split(/[\\/]/).pop();
+  const byName = new Map(files.map((f) => [base(f.name), f]));
+  const parts = files.filter((f) => /^recipes_\d+\.json$/i.test(base(f.name)));
+  check(parts.length);
+  const rows = [];
+  for (const part of parts) {
+    for (const v of JSON.parse(await part.async("string"))) {
+      check(v.uuid && typeof v.title === "string" && v.title.trim());
+      const photos = [],
+        warnings = [],
+        times = [],
+        extra = [];
+      for (const path of arr(v.pictures)) {
+        const f = byName.get(base(path));
+        if (!f) {
+          warnings.push(base(path));
+          continue;
+        }
+        const data = await f.async("uint8array");
+        const sig = String.fromCharCode(...data.slice(0, 12));
+        const mime =
+          data[0] === 255 && data[1] === 216
+            ? "jpeg"
+            : sig.slice(1, 4) === "PNG"
+              ? "png"
+              : sig.startsWith("GIF")
+                ? "gif"
+                : sig.endsWith("WEBP")
+                  ? "webp"
+                  : "";
+        if (!mime) {
+          warnings.push(base(path));
+          continue;
+        }
+        photos.push(
+          "data:image/" + mime + ";base64," + (await f.async("base64")),
+        );
+      }
+      for (const key of ["preparationTime", "cookingTime", "inactiveTime"]) {
+        const n = minutes(v[key]);
+        if (n && n < 1440) times.push({ name: t(key), minutes: n });
+        else if (v[key]) extra.push(t(key) + " · " + v[key]);
+      }
+      if (+v.totalTime > 0 && +v.totalTime !== duration({ times }))
+        extra.push(t("duration") + " · " + v.totalTime + " min");
+      const qty = String(v.quantity ?? "").trim();
+      const n = parseInt(qty);
+      const servings =
+        n > 0 &&
+        n <= 100 &&
+        /^\d+\s*(?:pers\.?|persone|personnes|porzioni|portions?|portion\(s\))?$/i.test(
+          qty,
+        )
+          ? n
+          : null;
+      if (qty && !servings) extra.push(t("quantity") + " · " + qty);
+      for (const key of ["notes", "cookware", "nutrition", "rating", "video"])
+        if (v[key]) extra.push(t(key) + " · " + v[key]);
+      const date =
+        Date.parse(String(v.lastModifiedDate).replace(" ", "T")) || Date.now();
+      rows.push({
+        id: "rtk-" + v.uuid,
+        name: v.title,
+        description: v.description || "",
+        type: "",
+        times,
+        servings,
+        ingredients: lines(v.ingredients || ""),
+        steps: lines(v.instructions || ""),
+        tags: uniq(
+          [...arr(v.categories), ...arr(v.tags)]
+            .map((x) => x.title || x)
+            .filter((x) => typeof x === "string"),
+        ),
+        source: v.url || "My Recipe Box",
+        photos,
+        favorite: !!v.favorite,
+        created: date,
+        updated: date,
+        rtk: v,
+        extra: extra.join("\n\n"),
+        warnings,
+      });
+    }
+  }
+  return rows;
+}
+
 async function parse(raw, file) {
   let zip;
-  if (file && /\.zip$/i.test(file.name)) {
+  if (file && /\.(zip|rtk)$/i.test(file.name)) {
     zip = await JSZip.loadAsync(file);
     const files = Object.values(zip.files);
     check(
@@ -677,6 +780,7 @@ async function parse(raw, file) {
         files.reduce((n, f) => n + (f._data?.uncompressedSize || 0), 0) <
           200000000,
     );
+    if (!zip.file("recipes.json")) return readRTK(zip);
     raw = await zip.file("recipes.json").async("string");
   } else if (file) raw = await file.text();
   const data = JSON.parse(raw);
@@ -712,6 +816,9 @@ async function parse(raw, file) {
       steps: arr(v.steps ?? v.instructions ?? v.recipeInstructions).map(
         (s) => s.text ?? s,
       ),
+      rtk: v.rtk,
+      extra: String(v.extra || ""),
+      warnings: Array.isArray(v.warnings) ? v.warnings : [],
       source: v.source ?? v.url ?? file?.name ?? "JSON",
       created: v.created ?? Date.now(),
       updated: v.updated ?? Date.now(),
@@ -747,10 +854,11 @@ function imports() {
   reset();
   page(
     t("imp"),
-    input("file", "", 'type=file multiple accept=".zip,.json,.jsonld"').replace(
-      ">file<",
-      ">JSON / ZIP<",
-    ) +
+    input(
+      "file",
+      "",
+      'type=file multiple accept=".rtk,.zip,.json,.jsonld"',
+    ).replace(">file<", ">RTK / JSON / ZIP<") +
       field("paste", "<textarea id=paste></textarea>") +
       btn(
         t("preview"),
@@ -771,15 +879,29 @@ function preview(rows) {
   reset();
   const same = (a, b) =>
     a.id === b.id ||
-    a.name.trim().toLowerCase() === b.name.trim().toLowerCase();
+    (!(a.id.startsWith("rtk-") && b.id.startsWith("rtk-")) &&
+      a.name.trim().toLowerCase() === b.name.trim().toLowerCase());
   const seen = recipes.slice();
   page(
     t("preview"),
-    select(
-      "policy",
-      ["skip", "replace", "copy"].map((k) => [k, t(k)]),
-      "skip",
-    ) +
+    "<p>" +
+      rows.length +
+      " " +
+      t("home") +
+      " · " +
+      rows.reduce((n, r) => n + r.photos.length, 0) +
+      " " +
+      t("photos") +
+      " · ⚠ " +
+      rows.reduce((n, r) => n + (r.warnings?.length || 0), 0) +
+      " " +
+      t("missing") +
+      "</p>" +
+      select(
+        "policy",
+        ["skip", "replace", "copy"].map((k) => [k, t(k)]),
+        "skip",
+      ) +
       rows
         .map((r, i) => {
           const dup = seen.some((x) => same(x, r));
@@ -790,6 +912,7 @@ function preview(rows) {
             '">' +
             (dup ? " ≈ " : " ") +
             esc(r.name) +
+            (r.warnings?.length ? " ⚠" : "") +
             " · " +
             r.ingredients.length +
             " / " +
@@ -866,7 +989,7 @@ function settings() {
         .join("") +
       "<p id=status>" +
       (ready ? t("ready") : "…") +
-      "</p><small id=size>Sapore 1.0</small>",
+      "</p><small id=size>Sapore 1.1</small>",
   );
   for (const k of ["language", "theme", "quality", "reminder"])
     $("#" + k).onchange = async (e) => {

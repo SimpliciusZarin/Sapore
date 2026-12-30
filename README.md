@@ -34,7 +34,7 @@ Vedi [esempio.json](esempio.json). Sono accettati un oggetto, un array o una bus
 | photos | Array di data URL Base64 JPEG, PNG, GIF o WebP |
 | id, created, updated, favorite | Identificativo stringa, date in millisecondi Unix, booleano |
 
-Per ZIP usa recipes.json alla radice e percorsi relativi come photos/0-0.jpeg al posto dei data URL. Supporto parziale per Schema.org Recipe (name, recipeIngredient, recipeInstructions come stringhe o elementi con text, url). Evita link remoti alle immagini. Nessun import diretto da RTK, PDF o siti. Converti prima in JSON.
+Per ZIP usa recipes.json alla radice e percorsi relativi come photos/0-0.jpeg al posto dei data URL. Supporto parziale per Schema.org Recipe (name, recipeIngredient, recipeInstructions come stringhe o elementi con text, url). Evita link remoti alle immagini. Nessun import diretto da PDF o siti. Converti prima in JSON.
 
 ## Traduzioni, aggiornamenti e test
 
@@ -43,3 +43,7 @@ Copia il blocco en in languages.json con una nuova chiave ISO, ad esempio pt. Tr
 A ogni rilascio incrementa il suffisso cacheName in sw.js, aggiorna addAll se aggiungi file e pubblica sullo stesso percorso. Apri online, chiudi tutte le finestre dell'app e riapri per attivare la versione nuova. Per modifiche agli store incrementa la versione IndexedDB e implementa la migrazione in onupgradeneeded. Non cancellare il database per aggiornare.
 
 Test dalla radice con Python, Chromium nel PATH e Playwright installato (`python -m pip install playwright`), poi `python tests/test.py`. Prima del rilascio verifica anche su dispositivi reali foto, salvataggio in File e riapertura offline.
+
+## 1.1 · My Recipe Box
+
+Aggiorna app.js, languages.json, sw.js e README.md sullo stesso percorso dopo un backup. Chiudi e riapri online fino a vedere Sapore 1.1 nelle impostazioni. Importa → RTK → Anteprima. Le ricette RTK con ID distinti mantengono anche i titoli uguali. Le categorie diventano tag. Il programma legge recipes_N.json e cerca le foto per nome base, riconoscendo il formato dalla firma. Controlla gli avvisi e conserva sempre il file di origine. Non vengono scaricate immagini remote. Quantità ambigue, tempi anomali e informazioni aggiuntive sono raccolti nelle note. I dati originali per ricetta rimangono nel campo rtk, inclusi eventuali percorsi locali, anche dopo modifiche. Prima di condividere un export verifica i metadati. Calendario, liste della spesa e categorie non assegnate non sono importati. Esportazione solo JSON e ZIP Sapore.

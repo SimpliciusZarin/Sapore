@@ -53,7 +53,17 @@
     "newtag": "Nuovo tag",
     "discard": "Abbandonare le modifiche?",
     "reminder": "Ricorda il backup dopo 7 giorni",
-    "quality": "Ottimizza nuove foto"
+    "quality": "Ottimizza nuove foto",
+    "preparationTime": "Preparazione",
+    "cookingTime": "Cottura",
+    "inactiveTime": "Riposo",
+    "quantity": "Quantità",
+    "notes": "Note",
+    "cookware": "Utensili",
+    "nutrition": "Valori nutrizionali",
+    "rating": "Voto",
+    "video": "Video",
+    "missing": "Foto mancanti"
   },
   "en": {
     "lang": "English",
@@ -109,7 +119,17 @@
     "newtag": "New tag",
     "discard": "Discard changes?",
     "reminder": "Remind me after 7 days",
-    "quality": "Optimize new photos"
+    "quality": "Optimize new photos",
+    "preparationTime": "Preparation",
+    "cookingTime": "Cooking",
+    "inactiveTime": "Rest",
+    "quantity": "Quantity",
+    "notes": "Notes",
+    "cookware": "Equipment",
+    "nutrition": "Nutrition",
+    "rating": "Rating",
+    "video": "Video",
+    "missing": "Missing photos"
   },
   "fr": {
     "lang": "Français",
@@ -165,7 +185,17 @@
     "newtag": "Nouvelle étiquette",
     "discard": "Annuler les modifications ?",
     "reminder": "Rappel après 7 jours",
-    "quality": "Optimiser les nouvelles photos"
+    "quality": "Optimiser les nouvelles photos",
+    "preparationTime": "Préparation",
+    "cookingTime": "Cuisson",
+    "inactiveTime": "Repos",
+    "quantity": "Quantité",
+    "notes": "Notes",
+    "cookware": "Ustensiles",
+    "nutrition": "Nutrition",
+    "rating": "Note",
+    "video": "Vidéo",
+    "missing": "Photos manquantes"
   },
   "de": {
     "lang": "Deutsch",
@@ -221,7 +251,17 @@
     "newtag": "Neuer Tag",
     "discard": "Änderungen verwerfen?",
     "reminder": "Nach 7 Tagen erinnern",
-    "quality": "Neue Fotos optimieren"
+    "quality": "Neue Fotos optimieren",
+    "preparationTime": "Vorbereitung",
+    "cookingTime": "Garzeit",
+    "inactiveTime": "Ruhezeit",
+    "quantity": "Menge",
+    "notes": "Notizen",
+    "cookware": "Geräte",
+    "nutrition": "Nährwerte",
+    "rating": "Bewertung",
+    "video": "Video",
+    "missing": "Fehlende Fotos"
   },
   "es": {
     "lang": "Español",
@@ -277,6 +317,16 @@
     "newtag": "Nueva etiqueta",
     "discard": "¿Descartar cambios?",
     "reminder": "Recordar después de 7 días",
-    "quality": "Optimizar nuevas fotos"
+    "quality": "Optimizar nuevas fotos",
+    "preparationTime": "Preparación",
+    "cookingTime": "Cocción",
+    "inactiveTime": "Reposo",
+    "quantity": "Cantidad",
+    "notes": "Notas",
+    "cookware": "Utensilios",
+    "nutrition": "Nutrición",
+    "rating": "Valoración",
+    "video": "Vídeo",
+    "missing": "Fotos ausentes"
   }
 }

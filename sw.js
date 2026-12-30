@@ -1,5 +1,5 @@
 const prefix = "sapore:" + self.registration.scope + ":",
-  cacheName = prefix + "1";
+  cacheName = prefix + "1.1";
 self.oninstall = (e) =>
   e.waitUntil(
     caches
